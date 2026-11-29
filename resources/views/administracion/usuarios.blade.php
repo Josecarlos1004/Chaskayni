@@ -17,7 +17,7 @@
                         <div>
                             <h2>{{ $usuario->name }}</h2>
                             <small
-                                >Correo: {{ $usuario->email }} · DNI: {{ $usuario->dni ?: 'No registrado' }} · Teléfono:
+                                >Correo: {{ $usuario->email }} · DNI: {{ $usuario->dni ?: ($usuario->getRawOriginal('dni') ? 'No disponible' : 'No registrado') }} · Teléfono:
                                 @if ($usuario->telefono)
                                     <a href="tel:{{ $usuario->telefono }}">{{ $usuario->telefono }}</a>
                                 @else

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -21,7 +22,17 @@ class Usuario extends Authenticatable
     protected function dni(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $valor) => $valor === null ? null : Crypt::decryptString($valor),
+            get: function (?string $valor): ?string {
+                if ($valor === null || $valor === '') {
+                    return null;
+                }
+
+                try {
+                    return Crypt::decryptString($valor);
+                } catch (DecryptException) {
+                    return null;
+                }
+            },
             set: function (?string $valor): array {
                 if ($valor === null || $valor === '') {
                     return ['dni' => null, 'dni_hash' => null];
