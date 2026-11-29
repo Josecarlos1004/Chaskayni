@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Producto;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -81,5 +82,37 @@ class PaginasYAccesosTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    public function test_productor_ve_pedidos_recibidos_y_no_el_enlace_de_comprador(): void
+    {
+        $productor = Usuario::factory()->create([
+            'rol' => 'productor', 'activo' => true, 'aprobado_en' => now(),
+        ]);
+        $comprador = Usuario::factory()->create(['rol' => 'comprador', 'activo' => true, 'aprobado_en' => now()]);
+        $producto = Producto::create([
+            'usuario_id' => $productor->id, 'nombre' => 'Papa de productor', 'cantidad' => 3,
+            'unidad' => 'kg', 'precio_unitario' => 4, 'estado' => 'disponible',
+        ]);
+        $this->actingAs($comprador)->post(route('pedidos.guardar', $producto), ['cantidad' => 1])
+            ->assertRedirect(route('pedidos.indice'));
+        $this->actingAs($productor)->get(route('panel'))
+            ->assertOk()
+            ->assertSee('Pedidos recibidos')
+            ->assertSee('Papa de productor')
+            ->assertSee(route('pedidos.recibidos'))
+            ->assertDontSee('>Mis pedidos</a>')
+            ->assertDontSee('Aún no has realizado pedidos.');
+    }
+
+    public function test_comprador_conserva_su_enlace_a_mis_pedidos(): void
+    {
+        $comprador = Usuario::factory()->create([
+            'rol' => 'comprador', 'activo' => true, 'aprobado_en' => now(),
+        ]);
+        $this->actingAs($comprador)->get(route('panel'))
+            ->assertOk()
+            ->assertSee('Mis pedidos')
+            ->assertSee(route('pedidos.indice'));
     }
 }

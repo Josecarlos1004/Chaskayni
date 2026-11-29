@@ -18,7 +18,7 @@
                 ><small>Productos que has publicado</small>
             </article>
             <article class="tarjeta-estadistica">
-                <span>Mis pedidos</span><strong>{{ $cantidadPedidos }}</strong><small>Solicitudes realizadas</small>
+                <span>{{ auth()->user()->esProductor() ? 'Pedidos recibidos' : 'Mis pedidos' }}</span><strong>{{ $cantidadPedidos }}</strong><small>{{ auth()->user()->esProductor() ? 'Solicitudes sobre tus publicaciones' : 'Solicitudes realizadas' }}</small>
             </article>
             <article class="tarjeta-estadistica">
                 <span>Alertas activas</span><strong>{{ $cantidadAlertas }}</strong
@@ -29,10 +29,10 @@
             <article class="panel">
                 <div class="encabezado-panel">
                     <div>
-                        <span class="sobrelinea">Compras</span>
-                        <h2>Pedidos recientes</h2>
+                        <span class="sobrelinea">{{ auth()->user()->esProductor() ? 'Ventas' : 'Compras' }}</span>
+                        <h2>{{ auth()->user()->esProductor() ? 'Solicitudes recibidas' : 'Pedidos recientes' }}</h2>
                     </div>
-                    <a class="enlace-texto" href="{{ route('pedidos.indice') }}">Ver todos →</a>
+                    <a class="enlace-texto" href="{{ route(auth()->user()->esProductor() ? 'pedidos.recibidos' : 'pedidos.indice') }}">Ver todos →</a>
                 </div>
                 @forelse ($pedidosRecientes as $pedido)
                     <div class="fila-pedido">
@@ -47,8 +47,8 @@
                     </div>
                 @empty
                     <div class="vacio-en-linea">
-                        <p>Aún no has realizado pedidos.</p>
-                        <a href="{{ route('mercado.indice') }}">Explora el mercado</a>
+                        <p>{{ auth()->user()->esProductor() ? 'No tienes pedidos recibidos todavía.' : 'Aún no has realizado pedidos.' }}</p>
+                        <a href="{{ route(auth()->user()->esProductor() ? 'pedidos.recibidos' : 'mercado.indice') }}">{{ auth()->user()->esProductor() ? 'Ver pedidos recibidos' : 'Explora el mercado' }}</a>
                     </div>
                 @endforelse
             </article>

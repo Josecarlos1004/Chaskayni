@@ -54,7 +54,7 @@
                 @if (! auth()->user()->esAdministrador())
                     <a href="{{ route('panel') }}" @if (request()->routeIs('panel')) aria-current="page" @endif>Mi panel</a>
                 @endif
-                @if (! auth()->user()->esAdministrador())
+                @if (auth()->user()->rol === 'comprador')
                     <a href="{{ route('pedidos.indice') }}" @if (request()->routeIs('pedidos.indice')) aria-current="page" @endif>Mis pedidos</a>
                 @endif
                 @if (auth()->user()->esProductor() && ! auth()->user()->esAdministrador())
