@@ -6,7 +6,7 @@
 2. En **Build**, selecciona Dockerfile o define `RAILWAY_DOCKERFILE_PATH=Dockerfile`. En los registros del build debe aparecer `Using detected Dockerfile!`.
 3. En **Deploy**, borra cualquier Start Command personalizado para que se use el `CMD` del Dockerfile. El contenedor ejecuta `docker/iniciar.sh`, que configura Apache con `$PORT`, prepara el enlace de almacenamiento y ejecuta las migraciones normales (`php artisan migrate --force`).
 4. Conserva la base MySQL de Railway y sus variables. En la aplicación, usa las referencias de Railway para `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`; no copies credenciales a este repositorio.
-5. Define `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` y `APP_URL` con los valores de Railway. Mantén la misma `APP_KEY` entre despliegues: se usa para cifrar datos personales.
+5. Define `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` y `APP_URL` con los valores de Railway. Usa la URL pública con `https://` en `APP_URL`. `bootstrap/app.php` confía en los proxies de Railway en producción para respetar `X-Forwarded-Proto` y generar formularios y enlaces HTTPS; en local mantiene la confianza limitada a loopback. Puedes sobrescribir los proxies confiables con `TRUSTED_PROXIES`. Mantén la misma `APP_KEY` entre despliegues: se usa para cifrar datos personales.
 6. Para correo real, configura un proveedor SMTP y sus variables `MAIL_*`. La configuración de ejemplo usa el registro local y no envía correo.
 
 ## Imágenes y archivos

@@ -12,9 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Confía solo en proxies declarados; no aceptes cabeceras reenviadas de cualquier origen.
+        // Railway usa proxies con IP variable; en producción respeta X-Forwarded-Proto para detectar HTTPS.
+        // En desarrollo local se conserva la confianza limitada a loopback.
         $middleware->trustProxies(
-            at: env('TRUSTED_PROXIES', '127.0.0.1,::1'),
+            at: env(
+                'TRUSTED_PROXIES',
+                env('APP_ENV') === 'production' ? '*' : '127.0.0.1,::1',
+            ),
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO,
