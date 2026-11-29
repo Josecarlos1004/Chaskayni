@@ -11,13 +11,16 @@
 
 ## Imágenes y archivos
 
-El volumen `mysql-volume` conserva la base de datos, no las imágenes subidas por Laravel. Sin almacenamiento persistente, las fotos guardadas en el disco del contenedor pueden perderse al reemplazarlo.
+El volumen `mysql-volume` conserva la base de datos, no las imágenes subidas por Laravel. Como la demostración dura tres días y no se desea pagar por almacenamiento persistente, no crees ni adjuntes un volumen para las imágenes.
 
-Para conservarlas con almacenamiento local de Railway, adjunta un volumen al servicio web con la ruta **`/var/www/html/storage/app`**. Railway provee `RAILWAY_VOLUME_MOUNT_PATH` al servicio y Chaskayni usa esa ruta para los discos `public` y `privado`. Mantén `FILESYSTEM_PUBLIC_DRIVER=local` y `FILESYSTEM_PRIVATE_DRIVER=local`; el enlace `public/storage` sirve las fotos de productos y alertas, y las evidencias continúan pasando por rutas privadas de Laravel. El volumen no comparte archivos con XAMPP: los archivos de cada entorno deben copiarse por separado.
+Después del último despliegue, se pueden copiar los archivos existentes al almacenamiento temporal de la instancia activa con Railway CLI:
 
-En Trial/Free el límite publicado para un volumen es 0.5 GB y Railway cobra el almacenamiento según uso. Las imágenes locales revisadas ocupan aproximadamente 2.4 MB. Confirma el uso y los créditos desde Railway. Para otros planes, consulta [la referencia actual de volúmenes](https://docs.railway.com/volumes/reference).
+    railway service files upload .\storage\app\public /var/www/html/storage/app/public --service Chaskayni --environment production --project <PROJECT_ID>
+    railway service files upload .\storage\app\private /var/www/html/storage/app/private --service Chaskayni --environment production --project <PROJECT_ID>
 
-También se puede configurar almacenamiento S3 compatible para ambos discos con `FILESYSTEM_PUBLIC_DRIVER=s3`, `FILESYSTEM_PRIVATE_DRIVER=s3` y las variables `AWS_*`. La evidencia de reportes debe permanecer privada.
+El proyecto conserva `FILESYSTEM_PUBLIC_DRIVER=local` y `FILESYSTEM_PRIVATE_DRIVER=local`. XAMPP sigue usando `storage/app` local. Los archivos de la instancia Railway son temporales: estarán disponibles en el despliegue activo, pero pueden desaparecer al redesplegar o reemplazar el contenedor. Para la prueba, carga los archivos después del último despliegue y no publiques cambios que disparen otro mientras dure la demostración.
+
+Las fotos locales revisadas ocupan aproximadamente 2.4 MB. El almacenamiento efímero forma parte de los límites de uso del plan; revisa los créditos y el consumo del servicio. Railway permite cargar archivos de servicio mediante su [CLI oficial](https://docs.railway.com/cli/service). Si más adelante se necesita persistencia, la aplicación también reconoce `RAILWAY_VOLUME_MOUNT_PATH`, pero un volumen tiene costo de almacenamiento según uso; no se crea automáticamente.
 ## Migraciones y datos personales
 
 Antes de desplegar migraciones que transformen datos, crea una copia de seguridad de MySQL desde Railway. La nueva migración cifra los DNI ya guardados y agrega una huella HMAC para conservar la validación de unicidad. Debe ejecutarse una sola vez mediante `php artisan migrate`; nunca uses `migrate:fresh`. No cambies la `APP_KEY` después de cifrar los DNI: sin la clave con la que fueron cifrados no se podrán leer. `migrate:rollback` descifra el DNI para volver al esquema anterior, así que úsalo solo como parte de un rollback planificado. No subas `.env`, copias de seguridad ni credenciales a GitHub.
