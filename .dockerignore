@@ -7,3 +7,4 @@ node_modules
 vendor
 storage/app/**
 storage/logs/**
+public/storage

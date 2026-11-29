@@ -1,5 +1,7 @@
 <?php
 
+$ubicacionAlmacenamientoApp = env('RAILWAY_VOLUME_MOUNT_PATH') ?: storage_path('app');
+
 return [
 
     /*
@@ -32,7 +34,7 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app/private'),
+            'root' => $ubicacionAlmacenamientoApp.'/private',
             'serve' => true,
             'throw' => false,
             'report' => false,
@@ -40,7 +42,7 @@ return [
 
         'public' => [
             'driver' => env('FILESYSTEM_PUBLIC_DRIVER', 'local'),
-            'root' => env('FILESYSTEM_PUBLIC_DRIVER', 'local') === 'local' ? storage_path('app/public') : '',
+            'root' => env('FILESYSTEM_PUBLIC_DRIVER', 'local') === 'local' ? $ubicacionAlmacenamientoApp.'/public' : '',
             'url' => env('AWS_URL') ?: env('APP_URL').'/storage',
             'visibility' => env('FILESYSTEM_PUBLIC_VISIBILITY', 'public'),
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -55,7 +57,7 @@ return [
 
         'privado' => [
             'driver' => env('FILESYSTEM_PRIVATE_DRIVER', 'local'),
-            'root' => storage_path('app/private'),
+            'root' => $ubicacionAlmacenamientoApp.'/private',
             'visibility' => 'private',
             'key' => env('AWS_ACCESS_KEY_ID'),
             'secret' => env('AWS_SECRET_ACCESS_KEY'),
@@ -94,7 +96,7 @@ return [
     */
 
     'links' => [
-        public_path('storage') => storage_path('app/public'),
+        public_path('storage') => $ubicacionAlmacenamientoApp.'/public',
     ],
 
 ];

@@ -11,8 +11,13 @@
 
 ## Imágenes y archivos
 
-El volumen `mysql-volume` conserva la base de datos, no las imágenes subidas por Laravel. El contenedor tiene discos públicos y privados locales, pero esos archivos pueden perderse al reemplazar el contenedor. Para producción, configura almacenamiento S3 compatible y define `FILESYSTEM_PUBLIC_DRIVER=s3`, `FILESYSTEM_PRIVATE_DRIVER=s3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET` y, si corresponde, `AWS_ENDPOINT` y `AWS_URL`. La evidencia de reportes debe permanecer privada.
+El volumen `mysql-volume` conserva la base de datos, no las imágenes subidas por Laravel. Sin almacenamiento persistente, las fotos guardadas en el disco del contenedor pueden perderse al reemplazarlo.
 
+Para conservarlas con almacenamiento local de Railway, adjunta un volumen al servicio web con la ruta **`/var/www/html/storage/app`**. Railway provee `RAILWAY_VOLUME_MOUNT_PATH` al servicio y Chaskayni usa esa ruta para los discos `public` y `privado`. Mantén `FILESYSTEM_PUBLIC_DRIVER=local` y `FILESYSTEM_PRIVATE_DRIVER=local`; el enlace `public/storage` sirve las fotos de productos y alertas, y las evidencias continúan pasando por rutas privadas de Laravel. El volumen no comparte archivos con XAMPP: los archivos de cada entorno deben copiarse por separado.
+
+En Trial/Free el límite publicado para un volumen es 0.5 GB y Railway cobra el almacenamiento según uso. Las imágenes locales revisadas ocupan aproximadamente 2.4 MB. Confirma el uso y los créditos desde Railway. Para otros planes, consulta [la referencia actual de volúmenes](https://docs.railway.com/volumes/reference).
+
+También se puede configurar almacenamiento S3 compatible para ambos discos con `FILESYSTEM_PUBLIC_DRIVER=s3`, `FILESYSTEM_PRIVATE_DRIVER=s3` y las variables `AWS_*`. La evidencia de reportes debe permanecer privada.
 ## Migraciones y datos personales
 
 Antes de desplegar migraciones que transformen datos, crea una copia de seguridad de MySQL desde Railway. La nueva migración cifra los DNI ya guardados y agrega una huella HMAC para conservar la validación de unicidad. Debe ejecutarse una sola vez mediante `php artisan migrate`; nunca uses `migrate:fresh`. No cambies la `APP_KEY` después de cifrar los DNI: sin la clave con la que fueron cifrados no se podrán leer. `migrate:rollback` descifra el DNI para volver al esquema anterior, así que úsalo solo como parte de un rollback planificado. No subas `.env`, copias de seguridad ni credenciales a GitHub.
