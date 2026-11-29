@@ -9,6 +9,53 @@
         </div>
         <a class="boton boton-contorno" href="{{ route('mapa.indice') }}">Ver mapa</a>
     </section>
+    <section class="seccion seccion-superior" id="propuestas-refugios">
+        <div class="panel">
+            <div class="encabezado-panel">
+                <div>
+                    <span class="sobrelinea">Revisión</span>
+                    <h2>Propuestas pendientes ({{ $propuestas->count() }})</h2>
+                    <p>Aprueba solo los lugares cuya información hayas podido verificar.</p>
+                </div>
+            </div>
+            @forelse ($propuestas as $propuesta)
+                <article class="detalle-pedido">
+                    <div class="encabezado-panel">
+                        <div>
+                            <h3>{{ $propuesta->nombre }}</h3>
+                            <p>{{ $propuesta->direccion }}</p>
+                            <small>Propuesta por: {{ $propuesta->proponente?->name ?? 'Cuenta no disponible' }} · {{ $propuesta->created_at->format('d/m/Y H:i') }}</small>
+                            <p>{{ $propuesta->capacidad }} personas · {{ $propuesta->comunidad?->nombre ?? 'Sin comunidad asociada' }}</p>
+                            @if ($propuesta->descripcion)<p>{{ $propuesta->descripcion }}</p>@endif
+                            <small>Coordenadas enviadas: {{ $propuesta->latitud !== null ? $propuesta->latitud.', '.$propuesta->longitud : 'No indicadas' }}</small>
+                        </div>
+                        <span class="etiqueta-estado">Pendiente</span>
+                    </div>
+                    <form method="post" action="{{ route('administracion.propuestas-refugios.resolver', $propuesta) }}" class="formulario-revision-propuesta">
+                        @csrf
+                        @method('patch')
+                        <div class="campos-propuesta-comunidad">
+                            <label>Latitud revisada (opcional)
+                                <input name="latitud" type="number" step="any" min="-90" max="90" value="{{ $propuesta->latitud }}">
+                            </label>
+                            <label>Longitud revisada (opcional)
+                                <input name="longitud" type="number" step="any" min="-180" max="180" value="{{ $propuesta->longitud }}">
+                            </label>
+                        </div>
+                        <label>Observación para la persona (opcional)
+                            <textarea name="observacion_administrativa" maxlength="500" rows="2"></textarea>
+                        </label>
+                        <div class="acciones-cuenta">
+                            <button class="boton boton-pequeno" type="submit" name="estado" value="aprobada">Aprobar y agregar refugio</button>
+                            <button class="boton boton-destructivo boton-pequeno" type="submit" name="estado" value="rechazada">Rechazar propuesta</button>
+                        </div>
+                    </form>
+                </article>
+            @empty
+                <p class="texto-atenuado">No hay propuestas de refugio pendientes.</p>
+            @endforelse
+        </div>
+    </section>
     <section class="seccion seccion-superior cuadricula-administracion">
         <div class="tarjeta-formulario">
             <h2>Registrar refugio</h2>

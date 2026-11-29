@@ -45,6 +45,8 @@
             <a href="{{ route('alertas.indice') }}" @if (request()->routeIs('alertas.indice')) aria-current="page" @endif>Alertas</a>
             @auth
                 @if (in_array(auth()->user()->rol, ['comprador', 'productor'], true))
+                    <a href="{{ route('clima.indice') }}#propuesta-comunidad">Proponer comunidad</a>
+                    <a href="{{ route('refugios.proponer') }}" @if (request()->routeIs('refugios.proponer')) aria-current="page" @endif>Proponer refugio</a>
                     <a href="{{ route('clima.indice') }}" @if (request()->routeIs('clima.*')) aria-current="page" @endif>Clima local</a>
                 @endif
                 <a href="{{ route('riesgos.crear') }}" @if (request()->routeIs('riesgos.crear')) aria-current="page" @endif>Enviar aviso</a>

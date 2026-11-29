@@ -12,6 +12,7 @@ use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\ProductosController;
 use App\Http\Controllers\PronosticoComunitarioController;
 use App\Http\Controllers\PropuestaComunidadController;
+use App\Http\Controllers\PropuestaRefugioController;
 use App\Http\Controllers\ReportesRiesgoController;
 use App\Http\Controllers\RestablecerContrasenaController;
 use App\Http\Middleware\VerificarCuentaActiva;
@@ -60,6 +61,8 @@ Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
     Route::post('/salir', [AccesoController::class, 'salir'])->name('logout');
     Route::get('/panel', [PanelController::class, 'index'])->name('panel');
     Route::get('/clima-comunitario', [PronosticoComunitarioController::class, 'index'])->name('clima.indice');
+    Route::get('/proponer-refugio', [PropuestaRefugioController::class, 'index'])->name('refugios.proponer');
+    Route::post('/propuestas-refugios', [PropuestaRefugioController::class, 'store'])->middleware('throttle:3,10')->name('refugios.propuestas.guardar');
     Route::get('/clima-comunitario/comunidades/{comunidad}', [PronosticoComunitarioController::class, 'comunidad'])
         ->middleware('throttle:20,1')
         ->name('clima.comunidad');
@@ -116,6 +119,7 @@ Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
         Route::delete('/reportes/{reporteRiesgo}', [AdministracionController::class, 'eliminarReporte'])->name('reportes.eliminar');
         Route::delete('/pedidos/{pedido}', [AdministracionController::class, 'eliminarPedido'])->name('pedidos.eliminar');
         Route::get('/refugios', [AdministracionController::class, 'listarRefugios'])->name('refugios.indice');
+        Route::patch('/propuestas-refugios/{propuestaRefugio}', [AdministracionController::class, 'resolverPropuestaRefugio'])->name('propuestas-refugios.resolver');
         Route::post('/refugios', [AdministracionController::class, 'guardarRefugio'])->name('refugios.guardar');
         Route::put('/refugios/{refugio}', [AdministracionController::class, 'actualizarRefugio'])->name('refugios.actualizar');
         Route::delete('/refugios/{refugio}', [AdministracionController::class, 'eliminarRefugio'])->name('refugios.eliminar');

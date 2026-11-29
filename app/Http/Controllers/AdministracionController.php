@@ -8,6 +8,7 @@ use App\Models\ConsultaContacto;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\PropuestaComunidad;
+use App\Models\PropuestaRefugio;
 use App\Models\Refugio;
 use App\Models\ReporteRiesgo;
 use App\Models\Usuario;
@@ -868,8 +869,64 @@ class AdministracionController extends Controller
             'comunidades' => Comunidad::where('activo', true)->orderBy('nombre')->get(),
             'comunidadesTodas' => Comunidad::orderBy('nombre')->get(),
             'refugios' => Refugio::with('comunidad')->latest()->get(),
+            'propuestas' => PropuestaRefugio::with(['proponente', 'comunidad'])->where('estado', 'pendiente')->oldest()->get(),
             'datosMapa' => ['refugios' => Refugio::where('activo', true)->whereNotNull('latitud')->whereNotNull('longitud')->get(['nombre', 'direccion', 'latitud', 'longitud'])],
         ]);
+    }
+
+    /** Aprueba o rechaza propuestas de refugio antes de agregarlas al mapa. */
+    public function resolverPropuestaRefugio(Request $request, PropuestaRefugio $propuestaRefugio): RedirectResponse
+    {
+        $this->verificarAdministrador();
+        $datos = $request->validate([
+            'estado' => ['required', Rule::in(['aprobada', 'rechazada'])],
+            'observacion_administrativa' => ['nullable', 'string', 'max:500'],
+            'latitud' => ['nullable', 'required_with:longitud', 'numeric', 'between:-90,90'],
+            'longitud' => ['nullable', 'required_with:latitud', 'numeric', 'between:-180,180'],
+        ]);
+
+        return DB::transaction(function () use ($datos, $propuestaRefugio): RedirectResponse {
+            $propuesta = PropuestaRefugio::query()->lockForUpdate()->findOrFail($propuestaRefugio->id);
+            if ($propuesta->estado !== 'pendiente') {
+                return back()->withErrors(['propuesta' => 'Esta propuesta ya fue revisada.']);
+            }
+
+            $refugioId = null;
+            if ($datos['estado'] === 'aprobada') {
+                $existente = Refugio::query()
+                    ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($propuesta->nombre)])
+                    ->whereRaw('LOWER(direccion) = ?', [mb_strtolower($propuesta->direccion)])
+                    ->first();
+
+                if ($existente && ! $existente->activo) {
+                    return back()->withErrors(['propuesta' => 'Ya existe un refugio coincidente inactivo. Revísalo desde el catálogo antes de aprobar.']);
+                }
+
+                $refugio = $existente ?? Refugio::create([
+                    'nombre' => $propuesta->nombre,
+                    'direccion' => $propuesta->direccion,
+                    'descripcion' => $propuesta->descripcion,
+                    'capacidad' => $propuesta->capacidad,
+                    'comunidad_id' => $propuesta->comunidad_id,
+                    'latitud' => $datos['latitud'] ?? $propuesta->latitud,
+                    'longitud' => $datos['longitud'] ?? $propuesta->longitud,
+                    'activo' => true,
+                ]);
+                $refugioId = $refugio->id;
+            }
+
+            $propuesta->update([
+                'estado' => $datos['estado'],
+                'revisado_por' => Auth::id(),
+                'revisado_en' => now(),
+                'refugio_id' => $refugioId,
+                'observacion_administrativa' => $datos['observacion_administrativa'] ?? null,
+            ]);
+
+            return back()->with('success', $datos['estado'] === 'aprobada'
+                ? 'Propuesta aprobada. El refugio ya está en el catálogo.'
+                : 'Propuesta rechazada; el refugio no fue agregado.');
+        });
     }
 
     /** Actualiza un refugio y controla si sigue publicado en el mapa. */

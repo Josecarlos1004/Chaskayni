@@ -57,6 +57,8 @@
                 <h2>¿Ves una situación de riesgo?</h2>
                 <p>Comparte un reporte para que el equipo pueda revisarlo.</p>
                 <a class="boton boton-oscuro" href="{{ route('riesgos.crear') }}">Crear reporte</a
+                ><a class="enlace-lateral" href="{{ route('clima.indice') }}#propuesta-comunidad">Proponer una comunidad →</a>
+                ><a class="enlace-lateral" href="{{ route('refugios.proponer') }}">Proponer un refugio →</a>
                 ><a class="enlace-lateral" href="{{ route('alertas.indice') }}">Consultar alertas publicadas →</a>
             </aside>
         </div>

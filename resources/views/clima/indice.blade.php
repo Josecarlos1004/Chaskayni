@@ -33,8 +33,8 @@
             <p class="nota-clima-local">La ubicación GPS solo se solicita cuando eliges “Usar mi ubicación”. El punto marcado se utiliza para consultar el pronóstico.</p>
         </div>
 
-        <details class="tarjeta-clima-seleccion propuesta-comunidad">
-            <summary>¿Tu comunidad no aparece? Proponer una comunidad</summary>
+        <section class="tarjeta-clima-seleccion propuesta-comunidad" id="propuesta-comunidad">
+            <h2>¿Tu comunidad no aparece? Propón una comunidad</h2>
             <p>La propuesta quedará pendiente hasta que administración revise los datos. No es necesario enviar un reporte de situación.</p>
             <form method="post" action="{{ route('clima.propuestas.guardar') }}" class="formulario-propuesta-comunidad">
                 @csrf
@@ -57,7 +57,7 @@
                 <p class="nota-clima-local" data-propuesta-ubicacion>Ubicación opcional. Marca el centro aproximado en el mapa para incluir coordenadas; administración puede completarla después.</p>
                 <button class="boton" type="submit">Enviar propuesta a administración</button>
             </form>
-        </details>
+        </section>
 
         @if ($misPropuestas->isNotEmpty())
             <section class="seccion-propuestas-propias" aria-labelledby="titulo-mis-propuestas">
