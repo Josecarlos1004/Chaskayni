@@ -10,6 +10,7 @@ use App\Http\Controllers\MercadoController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\ProductosController;
+use App\Http\Controllers\PronosticoComunitarioController;
 use App\Http\Controllers\ReportesRiesgoController;
 use App\Http\Controllers\RestablecerContrasenaController;
 use App\Http\Middleware\VerificarCuentaActiva;
@@ -57,6 +58,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
     Route::post('/salir', [AccesoController::class, 'salir'])->name('logout');
     Route::get('/panel', [PanelController::class, 'index'])->name('panel');
+    Route::get('/clima-comunitario', [PronosticoComunitarioController::class, 'index'])->name('clima.indice');
+    Route::get('/clima-comunitario/comunidades/{comunidad}', [PronosticoComunitarioController::class, 'comunidad'])
+        ->middleware('throttle:20,1')
+        ->name('clima.comunidad');
+    Route::get('/clima-comunitario/ubicacion', [PronosticoComunitarioController::class, 'ubicacion'])
+        ->middleware('throttle:20,1')
+        ->name('clima.ubicacion');
     Route::get('/pedidos', [PedidosController::class, 'index'])->name('pedidos.indice');
     Route::get('/pedidos-recibidos', [PedidosController::class, 'recibidos'])->name('pedidos.recibidos');
     Route::patch('/pedidos/{pedido}/estado', [PedidosController::class, 'actualizarEstado'])->name('pedidos.estado');

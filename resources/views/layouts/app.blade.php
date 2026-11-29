@@ -44,6 +44,9 @@
             <a href="{{ route('mercado.indice') }}" @if (request()->routeIs('mercado.indice')) aria-current="page" @endif>Mercado</a>
             <a href="{{ route('alertas.indice') }}" @if (request()->routeIs('alertas.indice')) aria-current="page" @endif>Alertas</a>
             @auth
+                @if (in_array(auth()->user()->rol, ['comprador', 'productor'], true))
+                    <a href="{{ route('clima.indice') }}" @if (request()->routeIs('clima.*')) aria-current="page" @endif>Clima local</a>
+                @endif
                 <a href="{{ route('riesgos.crear') }}" @if (request()->routeIs('riesgos.crear')) aria-current="page" @endif>Enviar aviso</a>
             @endauth
             <a href="{{ route('mapa.indice') }}" @if (request()->routeIs('mapa.indice')) aria-current="page" @endif>Mapa comunitario</a>

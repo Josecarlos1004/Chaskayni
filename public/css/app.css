@@ -3826,3 +3826,64 @@ body {
         min-height: 180px;
     }
 }
+
+/* Consulta de clima para compradores y productores */
+.pagina-clima-local {
+    display: grid;
+    gap: 22px;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+}
+.tarjeta-clima-seleccion {
+    display: grid;
+    gap: 12px;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    background: var(--blanco, #fff);
+    box-shadow: 0 8px 24px rgba(45, 59, 43, .07);
+}
+.tarjeta-clima-seleccion label {
+    color: var(--verde);
+    font-weight: 700;
+}
+.tarjeta-clima-seleccion select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--texto);
+}
+.acciones-clima-local {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.estado-clima-local,
+.nota-clima-local {
+    margin: 0;
+    color: var(--texto-suave, #647064);
+    font-size: .9rem;
+}
+.estado-clima-local.es-error {
+    color: #a83e2d;
+}
+.mapa-clima-local {
+    min-height: 300px;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #eef1e8;
+}
+.resultado-clima-local[hidden] {
+    display: none;
+}
+.resultado-clima-local {
+    width: 100%;
+}
+.resultado-clima-local .nota-clima-local {
+    color: #e0edf7;
+}
