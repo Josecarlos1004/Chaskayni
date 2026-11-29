@@ -7,6 +7,7 @@ use App\Models\Comunidad;
 use App\Models\ConsultaContacto;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\PropuestaComunidad;
 use App\Models\Refugio;
 use App\Models\ReporteRiesgo;
 use App\Models\Usuario;
@@ -15,8 +16,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -60,6 +61,7 @@ class AdministracionController extends Controller
             'reportes_pendientes' => ReporteRiesgo::where('estado', 'pendiente')->count(),
             'alertas_activas' => AlertaHelada::activas()->count(),
             'refugios_activos' => Refugio::where('activo', true)->count(),
+            'propuestas_comunidades_pendientes' => PropuestaComunidad::where('estado', 'pendiente')->count(),
         ];
 
         return [
@@ -262,7 +264,65 @@ class AdministracionController extends Controller
 
         return view('administracion.comunidades', [
             'comunidades' => Comunidad::withCount(['usuarios', 'productos'])->orderBy('nombre')->get(),
+            'propuestas' => PropuestaComunidad::with('proponente')->where('estado', 'pendiente')->oldest()->get(),
         ]);
+    }
+
+    /** Aprueba o rechaza una propuesta; solo la aprobación crea o asocia una comunidad. */
+    public function resolverPropuestaComunidad(Request $request, PropuestaComunidad $propuestaComunidad): RedirectResponse
+    {
+        $this->verificarAdministrador();
+        $datos = $request->validate([
+            'estado' => ['required', Rule::in(['aprobada', 'rechazada'])],
+            'observacion_administrativa' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        return DB::transaction(function () use ($datos, $propuestaComunidad): RedirectResponse {
+            $propuesta = PropuestaComunidad::query()->lockForUpdate()->findOrFail($propuestaComunidad->id);
+            if ($propuesta->estado !== 'pendiente') {
+                return back()->withErrors(['propuesta' => 'Esta propuesta ya fue revisada.']);
+            }
+
+            $comunidadId = null;
+            if ($datos['estado'] === 'aprobada') {
+                $coincidencias = Comunidad::query()
+                    ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($propuesta->nombre)])
+                    ->get();
+                $existente = $coincidencias->first(fn (Comunidad $comunidad): bool => mb_strtolower($comunidad->provincia) === mb_strtolower($propuesta->provincia)
+                    && mb_strtolower((string) $comunidad->distrito) === mb_strtolower((string) $propuesta->distrito)
+                );
+
+                if ($coincidencias->isNotEmpty() && ! $existente) {
+                    return back()->withErrors(['propuesta' => 'Ya hay una comunidad con ese nombre en otra ubicación. Revisa los datos antes de aprobarla.']);
+                }
+                if ($existente && ! $existente->activo) {
+                    return back()->withErrors(['propuesta' => 'La comunidad coincidente está inactiva. Actívala desde Comunidades antes de aprobar esta solicitud.']);
+                }
+
+                $comunidad = $existente ?? Comunidad::create([
+                    'nombre' => $propuesta->nombre,
+                    'distrito' => $propuesta->distrito,
+                    'provincia' => $propuesta->provincia,
+                    'altitud_msnm' => $propuesta->altitud_msnm,
+                    'latitud' => $propuesta->latitud,
+                    'longitud' => $propuesta->longitud,
+                    'activo' => true,
+                ]);
+                $comunidadId = $comunidad->id;
+            }
+
+            $propuesta->update([
+                'estado' => $datos['estado'],
+                'revisado_por' => Auth::id(),
+                'revisado_en' => now(),
+                'comunidad_id' => $comunidadId,
+                'observacion_administrativa' => $datos['observacion_administrativa'] ?? null,
+            ]);
+
+            return back()->with('success', $datos['estado'] === 'aprobada'
+                ? 'Propuesta aprobada. La comunidad ya está disponible en el catálogo.'
+                : 'Propuesta rechazada; la comunidad no fue agregada.');
+        });
     }
 
     public function guardarComunidad(Request $request): RedirectResponse
@@ -403,6 +463,7 @@ class AdministracionController extends Controller
 
         return response()->json($datos);
     }
+
     /** Actualiza las coordenadas elegidas en el mapa o recibidas del GPS del dispositivo. */
     public function actualizarCoordenadasComunidad(Request $request, Comunidad $comunidad): JsonResponse
     {
@@ -422,6 +483,7 @@ class AdministracionController extends Controller
             'longitud' => (float) $comunidad->longitud,
         ]);
     }
+
     /** Consulta el pronóstico con las coordenadas registradas de la comunidad. */
     public function climaComunidad(Comunidad $comunidad, ClimaComunidad $consultaClima): JsonResponse
     {
@@ -489,9 +551,9 @@ class AdministracionController extends Controller
         return view('administracion.editar-alerta', [
             'alerta' => $alertaHelada,
             'comunidades' => Comunidad::where('activo', true)
-    ->orWhere('id', $alertaHelada->comunidad_id)
-    ->orderBy('nombre')
-    ->get(),
+                ->orWhere('id', $alertaHelada->comunidad_id)
+                ->orderBy('nombre')
+                ->get(),
         ]);
     }
 

@@ -33,6 +33,47 @@
             <p class="nota-clima-local">La ubicación GPS solo se solicita cuando eliges “Usar mi ubicación”. El punto marcado se utiliza para consultar el pronóstico.</p>
         </div>
 
+        <details class="tarjeta-clima-seleccion propuesta-comunidad">
+            <summary>¿Tu comunidad no aparece? Proponer una comunidad</summary>
+            <p>La propuesta quedará pendiente hasta que administración revise los datos. No es necesario enviar un reporte de situación.</p>
+            <form method="post" action="{{ route('clima.propuestas.guardar') }}" class="formulario-propuesta-comunidad">
+                @csrf
+                <label>Nombre de la comunidad
+                    <input type="text" name="nombre" value="{{ old('nombre') }}" maxlength="120" required>
+                </label>
+                <div class="campos-propuesta-comunidad">
+                    <label>Distrito (opcional)
+                        <input type="text" name="distrito" value="{{ old('distrito') }}" maxlength="120">
+                    </label>
+                    <label>Provincia
+                        <input type="text" name="provincia" value="{{ old('provincia', 'Cusco') }}" maxlength="120" required>
+                    </label>
+                    <label>Altitud en metros (opcional)
+                        <input type="number" name="altitud_msnm" value="{{ old('altitud_msnm') }}" min="0" max="8000">
+                    </label>
+                </div>
+                <input type="hidden" name="latitud" value="{{ old('latitud') }}" data-propuesta-latitud>
+                <input type="hidden" name="longitud" value="{{ old('longitud') }}" data-propuesta-longitud>
+                <p class="nota-clima-local" data-propuesta-ubicacion>Ubicación opcional. Marca el centro aproximado en el mapa para incluir coordenadas; administración puede completarla después.</p>
+                <button class="boton" type="submit">Enviar propuesta a administración</button>
+            </form>
+        </details>
+
+        @if ($misPropuestas->isNotEmpty())
+            <section class="seccion-propuestas-propias" aria-labelledby="titulo-mis-propuestas">
+                <h2 id="titulo-mis-propuestas">Mis propuestas de comunidad</h2>
+                @foreach ($misPropuestas as $propuesta)
+                    <article class="detalle-pedido">
+                        <strong>{{ $propuesta->nombre }}</strong>
+                        <span class="etiqueta-estado">{{ ucfirst($propuesta->estado) }}</span>
+                        <small>{{ $propuesta->distrito ? $propuesta->distrito.' · ' : '' }}{{ $propuesta->provincia }}</small>
+                        @if ($propuesta->observacion_administrativa)
+                            <p>{{ $propuesta->observacion_administrativa }}</p>
+                        @endif
+                    </article>
+                @endforeach
+            </section>
+        @endif
         <section class="panel-clima-comunidad resultado-clima-local" data-resultado hidden aria-live="polite">
             <div class="encabezado-clima-comunidad">
                 <div>

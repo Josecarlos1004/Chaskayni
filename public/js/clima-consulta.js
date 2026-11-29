@@ -8,6 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const estado = pagina.querySelector('[data-estado]');
     const mapaElemento = pagina.querySelector('[data-mapa]');
     const resultado = pagina.querySelector('[data-resultado]');
+    const propuestaLatitud = pagina.querySelector('[data-propuesta-latitud]');
+    const propuestaLongitud = pagina.querySelector('[data-propuesta-longitud]');
+    const estadoPropuesta = pagina.querySelector('[data-propuesta-ubicacion]');
     let mapa;
     let marcador;
     let puntoSeleccionado = null;
@@ -32,6 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
         mapa.on('click', (evento) => {
             selector.value = '';
             actualizarPunto(evento.latlng.lat, evento.latlng.lng);
+            propuestaLatitud.value = evento.latlng.lat.toFixed(7);
+            propuestaLongitud.value = evento.latlng.lng.toFixed(7);
+            estadoPropuesta.textContent = 'Coordenadas aproximadas incluidas en la propuesta.';
             estado.textContent = 'Punto seleccionado. Pulsa “Consultar pronóstico” para ver la estimación.';
         });
     } else {
@@ -48,6 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
             estado.textContent = 'Elige una comunidad, marca un punto del mapa o comparte tu ubicación.';
             return;
         }
+        propuestaLatitud.value = '';
+        propuestaLongitud.value = '';
+        estadoPropuesta.textContent = 'Ubicación opcional. Marca el centro aproximado en el mapa para incluir coordenadas.';
         actualizarPunto(opcion.dataset.latitud, opcion.dataset.longitud);
         estado.textContent = 'Comunidad seleccionada: ' + opcion.textContent.trim() + '. Consulta cuando quieras.';
     });
@@ -156,6 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
             (posicion) => {
                 selector.value = '';
                 actualizarPunto(posicion.coords.latitude, posicion.coords.longitude);
+                propuestaLatitud.value = posicion.coords.latitude.toFixed(7);
+                propuestaLongitud.value = posicion.coords.longitude.toFixed(7);
+                estadoPropuesta.textContent = 'Coordenadas GPS incluidas en la propuesta.';
                 estado.textContent = 'Ubicación recibida (precisión aproximada ±' + Math.round(posicion.coords.accuracy) + ' m).';
                 botonGps.disabled = false;
                 consultar();

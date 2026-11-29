@@ -3887,3 +3887,49 @@ body {
 .resultado-clima-local .nota-clima-local {
     color: #e0edf7;
 }
+
+/* Solicitudes de comunidades enviadas para revisión */
+.propuesta-comunidad summary {
+    color: var(--verde);
+    font-weight: 700;
+    cursor: pointer;
+}
+.propuesta-comunidad > p,
+.formulario-propuesta-comunidad > p {
+    margin: 0;
+}
+.formulario-propuesta-comunidad,
+.formulario-revision-propuesta {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+}
+.campos-propuesta-comunidad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+.formulario-propuesta-comunidad label,
+.formulario-revision-propuesta label {
+    display: grid;
+    gap: 6px;
+    color: var(--verde);
+    font-weight: 600;
+}
+.formulario-propuesta-comunidad input,
+.formulario-revision-propuesta textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texto);
+}
+.seccion-propuestas-propias {
+    display: grid;
+    gap: 10px;
+}
+.seccion-propuestas-propias h2 {
+    margin: 0;
+}

@@ -9,6 +9,49 @@
         </div>
         <a class="boton" href="{{ route('administracion.alertas.crear') }}">+ Publicar alerta</a>
     </section>
+    @if ($propuestas->isNotEmpty())
+        <section class="seccion seccion-superior" id="propuestas-comunidades">
+            <div class="panel">
+                <div class="encabezado-panel">
+                    <div>
+                        <span class="sobrelinea">Revisión</span>
+                        <h2>Propuestas pendientes ({{ $propuestas->count() }})</h2>
+                        <p>Verifica la información antes de agregar una comunidad al catálogo.</p>
+                    </div>
+                </div>
+                @foreach ($propuestas as $propuesta)
+                    <article class="detalle-pedido">
+                        <div class="encabezado-panel">
+                            <div>
+                                <h3>{{ $propuesta->nombre }}</h3>
+                                <p>{{ $propuesta->distrito ? $propuesta->distrito.' · ' : '' }}{{ $propuesta->provincia }}</p>
+                                <small>
+                                    Propuesta por: {{ $propuesta->proponente?->name ?? 'Cuenta no disponible' }}
+                                    · {{ $propuesta->created_at->format('d/m/Y H:i') }}
+                                </small>
+                                <p>
+                                    Altitud: {{ $propuesta->altitud_msnm ? $propuesta->altitud_msnm.' m s. n. m.' : 'No indicada' }}
+                                    · Ubicación: {{ $propuesta->latitud !== null ? $propuesta->latitud.', '.$propuesta->longitud : 'No indicada' }}
+                                </p>
+                            </div>
+                            <span class="etiqueta-estado">Pendiente</span>
+                        </div>
+                        <form method="post" action="{{ route('administracion.propuestas-comunidades.resolver', $propuesta) }}" class="formulario-revision-propuesta">
+                            @csrf
+                            @method('patch')
+                            <label>Observación para la persona (opcional)
+                                <textarea name="observacion_administrativa" maxlength="500" rows="2"></textarea>
+                            </label>
+                            <div class="acciones-cuenta">
+                                <button class="boton boton-pequeno" type="submit" name="estado" value="aprobada">Aprobar y agregar comunidad</button>
+                                <button class="boton boton-destructivo boton-pequeno" type="submit" name="estado" value="rechazada">Rechazar propuesta</button>
+                            </div>
+                        </form>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
     <section class="seccion seccion-superior cuadricula-administracion">
         <div class="tarjeta-formulario">
             <span class="sobrelinea">Nueva comunidad</span>

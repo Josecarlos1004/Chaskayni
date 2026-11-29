@@ -11,6 +11,7 @@ use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\ProductosController;
 use App\Http\Controllers\PronosticoComunitarioController;
+use App\Http\Controllers\PropuestaComunidadController;
 use App\Http\Controllers\ReportesRiesgoController;
 use App\Http\Controllers\RestablecerContrasenaController;
 use App\Http\Middleware\VerificarCuentaActiva;
@@ -65,6 +66,9 @@ Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
     Route::get('/clima-comunitario/ubicacion', [PronosticoComunitarioController::class, 'ubicacion'])
         ->middleware('throttle:20,1')
         ->name('clima.ubicacion');
+    Route::post('/clima-comunitario/propuestas', [PropuestaComunidadController::class, 'store'])
+        ->middleware('throttle:3,10')
+        ->name('clima.propuestas.guardar');
     Route::get('/pedidos', [PedidosController::class, 'index'])->name('pedidos.indice');
     Route::get('/pedidos-recibidos', [PedidosController::class, 'recibidos'])->name('pedidos.recibidos');
     Route::patch('/pedidos/{pedido}/estado', [PedidosController::class, 'actualizarEstado'])->name('pedidos.estado');
@@ -83,6 +87,7 @@ Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
         Route::get('/usuarios', [AdministracionController::class, 'listarUsuarios'])->name('usuarios.indice');
         Route::patch('/usuarios/{usuario}', [AdministracionController::class, 'actualizarUsuario'])->name('usuarios.actualizar');
         Route::delete('/usuarios/{usuario}', [AdministracionController::class, 'eliminarUsuario'])->name('usuarios.eliminar');
+        Route::patch('/propuestas-comunidades/{propuestaComunidad}', [AdministracionController::class, 'resolverPropuestaComunidad'])->name('propuestas-comunidades.resolver');
         Route::get('/comunidades', [AdministracionController::class, 'listarComunidades'])->name('comunidades.indice');
         Route::get('/comunidades/datos-ubicacion', [AdministracionController::class, 'datosUbicacionComunidad'])->middleware('throttle:20,1')->name('comunidades.ubicacion');
         Route::post('/comunidades/rapida', [AdministracionController::class, 'guardarComunidadRapida'])->middleware('throttle:10,1')->name('comunidades.rapida');

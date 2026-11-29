@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comunidad;
+use App\Models\PropuestaComunidad;
 use App\Services\ClimaComunidad;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class PronosticoComunitarioController extends Controller
                 ->whereNotNull('longitud')
                 ->orderBy('nombre')
                 ->get(['id', 'nombre', 'distrito', 'provincia', 'altitud_msnm', 'latitud', 'longitud']),
+            'misPropuestas' => PropuestaComunidad::where('usuario_id', Auth::id())->latest()->limit(8)->get(),
         ]);
     }
 

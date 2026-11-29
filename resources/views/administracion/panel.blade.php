@@ -69,7 +69,7 @@
                     <a class="boton boton-contorno" href="{{ route('pedidos.recibidos') }}">Pedidos</a>
                     <a class="boton boton-contorno" href="{{ route('administracion.alertas.indice') }}">Administrar alertas</a>
                     <a class="boton boton-contorno" href="{{ route('administracion.comunidades.indice') }}"
-                        >Comunidades</a
+                        >Comunidades · propuestas pendientes ({{ $indicadores['propuestas_comunidades_pendientes'] }})</a
                     >
                     <a class="boton boton-contorno" href="{{ route('administracion.alertas.crear') }}"
                         >Publicar alerta</a
