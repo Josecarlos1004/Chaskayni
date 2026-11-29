@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const estado = formulario.querySelector('[data-estado-mapa-comunidad]');
         const urlDatosUbicacion = formulario.dataset.urlDatosUbicacion;
         const camposGeograficos = {
+            ciudad: formulario.querySelector('input[name="ciudad"]'),
             distrito: formulario.querySelector('input[name="distrito"]'),
             provincia: formulario.querySelector('input[name="provincia"]'),
             altitud_msnm: formulario.querySelector('input[name="altitud_msnm"]'),
@@ -59,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const encontroDatos = Object.values(datos).some((valor) => valor !== null && valor !== undefined && valor !== '');
                 estado.textContent = encontroDatos
-                    ? 'Distrito, provincia y altitud aproximados; comprueba los datos antes de guardar.'
+                    ? 'Ciudad, distrito, provincia y altitud aproximados; comprueba los datos antes de guardar.'
                     : 'No se encontraron datos para este punto. Puedes completar los campos manualmente.';
             } catch {
                 if (identificadorSolicitud === solicitudUbicacion) {
@@ -79,7 +80,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (centrar) mapa.setView([lat, lng], 14);
             }
 
-            if (consultarDatos) completarDatosGeograficos(lat, lng);
+            if (consultarDatos) {
+                Object.entries(camposGeograficos).forEach(([nombre, campo]) => {
+                    if (campo && !camposEditados.has(nombre)) campo.value = '';
+                });
+                completarDatosGeograficos(lat, lng);
+            }
         };
 
         const iniciarMapa = () => {
@@ -120,11 +126,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (coordenadasValidas()) {
                     iniciarMapa();
                     marcarUbicacion(Number(latitud.value), Number(longitud.value));
-                } else if (latitud.value === '' && longitud.value === '') {
+                } else {
                     solicitudUbicacion++;
-                    estado.textContent = 'No hay coordenadas registradas. El pronóstico estará desactivado hasta guardar una ubicación.';
                     if (marcador && mapa) mapa.removeLayer(marcador);
                     marcador = null;
+
+                    const ambosVacios = latitud.value === '' && longitud.value === '';
+                    estado.textContent = ambosVacios
+                        ? 'No hay coordenadas registradas. Elige un punto en el mapa o completa ambas coordenadas.'
+                        : 'Completa una latitud y longitud válidas para mostrar el punto en el mapa.';
                 }
             });
         });

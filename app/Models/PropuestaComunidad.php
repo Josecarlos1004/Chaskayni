@@ -12,6 +12,7 @@ class PropuestaComunidad extends Model
     protected $fillable = [
         'usuario_id',
         'nombre',
+        'ciudad',
         'distrito',
         'provincia',
         'altitud_msnm',

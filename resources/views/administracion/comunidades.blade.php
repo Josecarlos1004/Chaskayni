@@ -24,7 +24,7 @@
                         <div class="encabezado-panel">
                             <div>
                                 <h3>{{ $propuesta->nombre }}</h3>
-                                <p>{{ $propuesta->distrito ? $propuesta->distrito.' · ' : '' }}{{ $propuesta->provincia }}</p>
+                                <p>{{ collect([$propuesta->ciudad, $propuesta->distrito, $propuesta->provincia])->filter()->implode(' · ') ?: 'Ubicación administrativa no indicada' }}</p>
                                 <small>
                                     Propuesta por: {{ $propuesta->proponente?->name ?? 'Cuenta no disponible' }}
                                     · {{ $propuesta->created_at->format('d/m/Y H:i') }}
@@ -60,6 +60,7 @@
                 @csrf
                 @include ('administracion.partials.campos-comunidad', [
                     'nombre' => old('nombre'),
+                    'ciudad' => old('ciudad'),
                     'distrito' => old('distrito'),
                     'provincia' => old('provincia', 'Cusco'),
                     'altitud' => old('altitud_msnm'),
@@ -88,7 +89,7 @@
                         <div>
                             <strong>{{ $comunidad->nombre }}</strong
                             ><small
-                                >{{ $comunidad->distrito ?: $comunidad->provincia }} · {{ $comunidad->altitud_msnm ? $comunidad->altitud_msnm.' m s. n. m.' : 'Altitud no registrada' }} · {{ $comunidad->usuarios_count }} cuentas
+                                >{{ collect([$comunidad->ciudad, $comunidad->distrito, $comunidad->provincia])->filter()->implode(' · ') ?: 'Ubicación no registrada' }} · {{ $comunidad->altitud_msnm ? $comunidad->altitud_msnm.' m s. n. m.' : 'Altitud no registrada' }} · {{ $comunidad->usuarios_count }} cuentas
                                 · {{ $comunidad->productos_count }} publicaciones</small
                             >
                         </div>
@@ -101,6 +102,7 @@
                             @method ('put')
                             @include ('administracion.partials.campos-comunidad', [
                                 'nombre' => $comunidad->nombre,
+                                'ciudad' => $comunidad->ciudad,
                                 'distrito' => $comunidad->distrito,
                                 'provincia' => $comunidad->provincia,
                                 'altitud' => $comunidad->altitud_msnm,

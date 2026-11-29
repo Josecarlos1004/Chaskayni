@@ -63,6 +63,7 @@ Route::middleware(['auth', VerificarCuentaActiva::class])->group(function () {
     Route::get('/clima-comunitario', [PronosticoComunitarioController::class, 'index'])->name('clima.indice');
     Route::get('/proponer-refugio', [PropuestaRefugioController::class, 'index'])->name('refugios.proponer');
     Route::post('/propuestas-refugios', [PropuestaRefugioController::class, 'store'])->middleware('throttle:3,10')->name('refugios.propuestas.guardar');
+    Route::get('/propuestas/ubicacion', [PropuestaComunidadController::class, 'ubicacion'])->middleware('throttle:20,1')->name('propuestas.ubicacion');
     Route::get('/clima-comunitario/comunidades/{comunidad}', [PronosticoComunitarioController::class, 'comunidad'])
         ->middleware('throttle:20,1')
         ->name('clima.comunidad');

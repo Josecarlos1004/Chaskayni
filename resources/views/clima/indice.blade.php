@@ -36,25 +36,40 @@
         <section class="tarjeta-clima-seleccion propuesta-comunidad" id="propuesta-comunidad">
             <h2>¿Tu comunidad no aparece? Propón una comunidad</h2>
             <p>La propuesta quedará pendiente hasta que administración revise los datos. No es necesario enviar un reporte de situación.</p>
-            <form method="post" action="{{ route('clima.propuestas.guardar') }}" class="formulario-propuesta-comunidad">
+            <form method="post" action="{{ route('clima.propuestas.guardar') }}" class="formulario-propuesta-comunidad" data-formulario-comunidad data-url-datos-ubicacion="{{ route('propuestas.ubicacion') }}">
                 @csrf
                 <label>Nombre de la comunidad
                     <input type="text" name="nombre" value="{{ old('nombre') }}" maxlength="120" required>
                 </label>
                 <div class="campos-propuesta-comunidad">
+                    <label>Ciudad o localidad (aproximada)
+                        <input type="text" name="ciudad" value="{{ old('ciudad') }}" maxlength="120">
+                    </label>
                     <label>Distrito (opcional)
                         <input type="text" name="distrito" value="{{ old('distrito') }}" maxlength="120">
                     </label>
                     <label>Provincia
-                        <input type="text" name="provincia" value="{{ old('provincia', 'Cusco') }}" maxlength="120" required>
+                        <input type="text" name="provincia" value="{{ old('provincia') }}" maxlength="120" required>
                     </label>
-                    <label>Altitud en metros (opcional)
+                    <label>Altitud (m s. n. m., aproximada)
                         <input type="number" name="altitud_msnm" value="{{ old('altitud_msnm') }}" min="0" max="8000">
                     </label>
                 </div>
-                <input type="hidden" name="latitud" value="{{ old('latitud') }}" data-propuesta-latitud>
-                <input type="hidden" name="longitud" value="{{ old('longitud') }}" data-propuesta-longitud>
-                <p class="nota-clima-local" data-propuesta-ubicacion>Ubicación opcional. Marca el centro aproximado en el mapa para incluir coordenadas; administración puede completarla después.</p>
+                <div class="campo-ubicacion-comunidad">
+                    <span class="etiqueta-campo">Ubicación de la comunidad</span>
+                    <p class="texto-atenuado">Marca en el mapa el centro aproximado. Los datos se completan automáticamente y puedes corregirlos antes de enviar.</p>
+                    <small class="texto-atenuado">Ciudad y límites administrativos: Photon / OpenStreetMap. Altitud estimada: Open-Meteo.</small>
+                    <div class="mapa-selector-comunidad" data-mapa-comunidad role="region" aria-label="Mapa para ubicar la comunidad"></div>
+                    <p class="estado-mapa-comunidad" data-estado-mapa-comunidad role="status" aria-live="polite">Haz clic en el mapa para seleccionar la ubicación.</p>
+                    <div class="fila-formulario fila-coordenadas-comunidad">
+                        <label>Latitud
+                            <input type="number" name="latitud" step="any" min="-90" max="90" value="{{ old('latitud') }}">
+                        </label>
+                        <label>Longitud
+                            <input type="number" name="longitud" step="any" min="-180" max="180" value="{{ old('longitud') }}">
+                        </label>
+                    </div>
+                </div>
                 <button class="boton" type="submit">Enviar propuesta a administración</button>
             </form>
         </section>
@@ -111,5 +126,6 @@
     </section>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ asset('js/mapa-comunidades-admin.js') }}?v={{ filemtime(public_path('js/mapa-comunidades-admin.js')) }}" defer></script>
     <script src="{{ asset('js/clima-consulta.js') }}?v={{ filemtime(public_path('js/clima-consulta.js')) }}" defer></script>
 @endsection

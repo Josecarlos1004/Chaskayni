@@ -9,7 +9,7 @@ class Comunidad extends Model
 {
     protected $table = 'comunidades';
 
-    protected $fillable = ['nombre', 'distrito', 'provincia', 'altitud_msnm', 'latitud', 'longitud', 'descripcion', 'activo'];
+    protected $fillable = ['nombre', 'ciudad', 'distrito', 'provincia', 'altitud_msnm', 'latitud', 'longitud', 'descripcion', 'activo'];
 
     protected function casts(): array
     {

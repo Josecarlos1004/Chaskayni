@@ -27,6 +27,7 @@
                             <small>Propuesta por: {{ $propuesta->proponente?->name ?? 'Cuenta no disponible' }} · {{ $propuesta->created_at->format('d/m/Y H:i') }}</small>
                             <p>{{ $propuesta->capacidad }} personas · {{ $propuesta->comunidad?->nombre ?? 'Sin comunidad asociada' }}</p>
                             @if ($propuesta->descripcion)<p>{{ $propuesta->descripcion }}</p>@endif
+                            <small>{{ collect([$propuesta->ciudad, $propuesta->distrito, $propuesta->provincia])->filter()->implode(' · ') ?: 'Ubicación administrativa no indicada' }}{{ $propuesta->altitud_msnm !== null ? ' · '.$propuesta->altitud_msnm.' m s. n. m.' : '' }}</small>
                             <small>Coordenadas enviadas: {{ $propuesta->latitud !== null ? $propuesta->latitud.', '.$propuesta->longitud : 'No indicadas' }}</small>
                         </div>
                         <span class="etiqueta-estado">Pendiente</span>

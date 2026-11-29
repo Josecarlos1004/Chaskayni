@@ -13,6 +13,7 @@ use App\Models\Refugio;
 use App\Models\ReporteRiesgo;
 use App\Models\Usuario;
 use App\Services\ClimaComunidad;
+use App\Services\DatosUbicacionMapa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -302,6 +303,7 @@ class AdministracionController extends Controller
 
                 $comunidad = $existente ?? Comunidad::create([
                     'nombre' => $propuesta->nombre,
+                    'ciudad' => $propuesta->ciudad,
                     'distrito' => $propuesta->distrito,
                     'provincia' => $propuesta->provincia,
                     'altitud_msnm' => $propuesta->altitud_msnm,
@@ -331,6 +333,7 @@ class AdministracionController extends Controller
         $this->verificarAdministrador();
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', 'unique:comunidades,nombre'],
+            'ciudad' => ['nullable', 'string', 'max:120'],
             'distrito' => ['nullable', 'string', 'max:120'],
             'provincia' => ['required', 'string', 'max:120'],
             'altitud_msnm' => ['nullable', 'integer', 'between:0,8000'],
@@ -350,6 +353,7 @@ class AdministracionController extends Controller
         $this->verificarAdministrador();
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', Rule::unique('comunidades', 'nombre')->ignore($comunidad->id)],
+            'ciudad' => ['nullable', 'string', 'max:120'],
             'distrito' => ['nullable', 'string', 'max:120'],
             'provincia' => ['required', 'string', 'max:120'],
             'altitud_msnm' => ['nullable', 'integer', 'between:0,8000'],
@@ -387,6 +391,7 @@ class AdministracionController extends Controller
         $this->verificarAdministrador();
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', 'unique:comunidades,nombre'],
+            'ciudad' => ['nullable', 'string', 'max:120'],
             'distrito' => ['nullable', 'string', 'max:120'],
             'provincia' => ['required', 'string', 'max:120'],
             'altitud_msnm' => ['nullable', 'integer', 'between:0,8000'],
@@ -411,8 +416,8 @@ class AdministracionController extends Controller
         ], 201);
     }
 
-    /** Completa distrito, provincia y altitud a partir del punto elegido. */
-    public function datosUbicacionComunidad(Request $request): JsonResponse
+    /** Completa ciudad, distrito, provincia y altitud a partir del punto elegido. */
+    public function datosUbicacionComunidad(Request $request, DatosUbicacionMapa $datosUbicacion): JsonResponse
     {
         $this->verificarAdministrador();
         $coordenadas = $request->validate([
@@ -420,51 +425,8 @@ class AdministracionController extends Controller
             'longitud' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        $latitud = number_format((float) $coordenadas['latitud'], 5, '.', '');
-        $longitud = number_format((float) $coordenadas['longitud'], 5, '.', '');
-        $claveCache = 'datos-comunidad:'.sha1($latitud.','.$longitud);
-
-        $datos = Cache::remember($claveCache, now()->addHours(6), function () use ($latitud, $longitud): array {
-            $propiedades = [];
-            try {
-                $respuestaLugar = Http::acceptJson()
-                    ->withHeaders(['User-Agent' => config('app.name').' (registro de comunidades)', 'Accept-Language' => 'es'])
-                    ->timeout(5)
-                    ->get(config('services.photon.url'), ['lat' => $latitud, 'lon' => $longitud, 'lang' => 'es', 'countrycode' => 'PE']);
-
-                if ($respuestaLugar->successful()) {
-                    $propiedades = $respuestaLugar->json('features.0.properties', []);
-                }
-            } catch (Throwable) {
-                // La altitud todavía puede obtenerse aunque falle la búsqueda del nombre.
-            }
-
-            $altitud = null;
-            try {
-                $respuestaAltitud = Http::acceptJson()
-                    ->timeout(5)
-                    ->get('https://api.open-meteo.com/v1/elevation', [
-                        'latitude' => $latitud,
-                        'longitude' => $longitud,
-                    ]);
-                $valorAltitud = $respuestaAltitud->json('elevation.0');
-                if ($respuestaAltitud->successful() && is_numeric($valorAltitud)) {
-                    $altitud = (int) round((float) $valorAltitud);
-                }
-            } catch (Throwable) {
-                // Se dejan vacíos los datos que el proveedor no pudo determinar.
-            }
-
-            return [
-                'distrito' => $propiedades['district'] ?? $propiedades['locality'] ?? null,
-                'provincia' => $propiedades['county'] ?? $propiedades['city'] ?? null,
-                'altitud_msnm' => $altitud,
-            ];
-        });
-
-        return response()->json($datos);
+        return response()->json($datosUbicacion->buscar((float) $coordenadas['latitud'], (float) $coordenadas['longitud']));
     }
-
     /** Actualiza las coordenadas elegidas en el mapa o recibidas del GPS del dispositivo. */
     public function actualizarCoordenadasComunidad(Request $request, Comunidad $comunidad): JsonResponse
     {

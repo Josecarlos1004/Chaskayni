@@ -31,6 +31,10 @@ class PropuestaRefugioController extends Controller
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'min:2', 'max:160'],
             'direccion' => ['required', 'string', 'max:255'],
+            'ciudad' => ['nullable', 'string', 'max:120'],
+            'distrito' => ['nullable', 'string', 'max:120'],
+            'provincia' => ['nullable', 'string', 'max:120'],
+            'altitud_msnm' => ['nullable', 'integer', 'between:0,8000'],
             'descripcion' => ['nullable', 'string', 'max:2000'],
             'capacidad' => ['required', 'integer', 'between:0,100000'],
             'comunidad_id' => ['nullable', Rule::exists('comunidades', 'id')->where('activo', true)],

@@ -9,7 +9,7 @@
             <span class="sobrelinea">Participación comunitaria</span>
             <h1>Proponer un refugio</h1>
             <p>Comparte información de un lugar que podría servir como refugio. Administración verificará los datos antes de agregarlo al mapa.</p>
-            <form method="post" action="{{ route('refugios.propuestas.guardar') }}" class="formulario-propuesta-refugio">
+            <form method="post" action="{{ route('refugios.propuestas.guardar') }}" class="formulario-propuesta-refugio" data-formulario-comunidad data-url-datos-ubicacion="{{ route('propuestas.ubicacion') }}">
                 @csrf
                 <label>Nombre del refugio
                     <input name="nombre" value="{{ old('nombre') }}" maxlength="160" required>
@@ -33,14 +33,34 @@
                         </select>
                     </label>
                 </div>
-                <p class="nota-clima-local">Si conoces las coordenadas, puedes incluirlas para ubicar el refugio en el mapa. Administración también podrá completarlas después.</p>
                 <div class="campos-propuesta-comunidad">
-                    <label>Latitud (opcional)
-                        <input name="latitud" type="number" step="any" min="-90" max="90" value="{{ old('latitud') }}">
+                    <label>Ciudad o localidad (aproximada)
+                        <input name="ciudad" value="{{ old('ciudad') }}" maxlength="120">
                     </label>
-                    <label>Longitud (opcional)
-                        <input name="longitud" type="number" step="any" min="-180" max="180" value="{{ old('longitud') }}">
+                    <label>Distrito (opcional)
+                        <input name="distrito" value="{{ old('distrito') }}" maxlength="120">
                     </label>
+                    <label>Provincia (opcional)
+                        <input name="provincia" value="{{ old('provincia') }}" maxlength="120">
+                    </label>
+                    <label>Altitud (m s. n. m., aproximada)
+                        <input name="altitud_msnm" type="number" min="0" max="8000" value="{{ old('altitud_msnm') }}">
+                    </label>
+                </div>
+                <div class="campo-ubicacion-comunidad">
+                    <span class="etiqueta-campo">Ubicación del refugio</span>
+                    <p class="texto-atenuado">Marca el punto de referencia en el mapa para completar automáticamente ciudad, distrito, provincia y altitud. Revisa la dirección antes de enviarla.</p>
+                    <small class="texto-atenuado">Ciudad y límites administrativos: Photon / OpenStreetMap. Altitud estimada: Open-Meteo.</small>
+                    <div class="mapa-selector-comunidad" data-mapa-comunidad role="region" aria-label="Mapa para ubicar el refugio"></div>
+                    <p class="estado-mapa-comunidad" data-estado-mapa-comunidad role="status" aria-live="polite">Haz clic en el mapa para seleccionar la ubicación.</p>
+                    <div class="fila-formulario fila-coordenadas-comunidad">
+                        <label>Latitud
+                            <input name="latitud" type="number" step="any" min="-90" max="90" value="{{ old('latitud') }}">
+                        </label>
+                        <label>Longitud
+                            <input name="longitud" type="number" step="any" min="-180" max="180" value="{{ old('longitud') }}">
+                        </label>
+                    </div>
                 </div>
                 <div class="acciones-formulario">
                     <a class="boton boton-claro" href="{{ route('panel') }}">Cancelar</a>
@@ -67,4 +87,7 @@
             </section>
         @endif
     </section>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ asset('js/mapa-comunidades-admin.js') }}?v={{ filemtime(public_path('js/mapa-comunidades-admin.js')) }}" defer></script>
 @endsection
